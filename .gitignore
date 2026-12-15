@@ -1,0 +1,8 @@
+.next/ 
+node_modules/
+.env
+.agents/
+.tools/
+.venv/
+__pycache__/
+data/
