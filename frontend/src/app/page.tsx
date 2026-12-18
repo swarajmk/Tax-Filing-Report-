@@ -1,5 +1,5 @@
-import { EntryStudio } from "@/components/EntryStudio";
+import { LedgerDrawerWorkspace } from "@/components/LedgerDrawerWorkspace";
 
 export default function HomePage() {
-  return <EntryStudio />;
+  return <LedgerDrawerWorkspace />;
 }

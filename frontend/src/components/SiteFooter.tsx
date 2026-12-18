@@ -1,24 +1,29 @@
 import Link from "next/link";
+import { FileSpreadsheet, PieChart, Table2 } from "lucide-react";
 
 export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="container footer-inner">
         <div className="footer-brand">
-          <p className="footer-title">FintechDataLLC · Local Tax &amp; Expense Folio</p>
+          <p className="footer-title">FintechDataLLC · Local Tax &amp; Pivot Workspace</p>
           <p className="footer-sub">
-            SQLite tabular database, CSV &amp; Excel exports, and compiled Markdown reports stored locally in your tax workspace.
+            Engineered for 10,000+ SQLite rows with adjustable side-drawer editing, Excel (.xlsx)
+            extraction, and compressed Pivot Analysis.
           </p>
         </div>
         <div className="footer-links">
           <Link href="/" className="utility-link">
-            Filing Studio
-          </Link>
-          <Link href="/ledger" className="utility-link">
-            SQLite Ledger
+            <Table2 size={15} aria-hidden="true" />
+            <span>Ledger</span>
           </Link>
           <Link href="/reports" className="utility-link">
-            Markdown Reports
+            <FileSpreadsheet size={15} aria-hidden="true" />
+            <span>Tax Report</span>
+          </Link>
+          <Link href="/pivot" className="utility-link">
+            <PieChart size={15} aria-hidden="true" />
+            <span>Pivot Analysis</span>
           </Link>
         </div>
       </div>

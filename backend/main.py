@@ -1,4 +1,4 @@
-"""FastAPI backend for FintechDataLLC Local Tax & Expense Folio."""
+"""FastAPI backend for FintechDataLLC Tax Ledger, Reports & Pivot Analysis."""
 
 from __future__ import annotations
 
@@ -16,16 +16,7 @@ from pydantic import BaseModel, Field
 
 from . import db, exporters
 
-ALLOWED_UPLOAD_EXTS = {
-    ".png",
-    ".jpg",
-    ".jpeg",
-    ".webp",
-    ".gif",
-    ".svg",
-    ".pdf",
-}
-
+ALLOWED_UPLOAD_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".pdf"}
 EXCLUDED_DOC_NAMES = {"AGENTS.md", "DESIGN.md", "README.md", "SKILL.md"}
 
 
@@ -36,8 +27,8 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="FintechDataLLC Tax Folio API",
-    version="1.0.0",
+    title="FintechDataLLC Tax & Pivot API",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
@@ -55,39 +46,35 @@ app.add_middleware(
 )
 
 
-class PurchaseCreate(BaseModel):
-    date: str = Field(..., min_length=4, max_length=32)
-    item_number: str = Field(..., min_length=1, max_length=128)
-    bill_of_purchase: str = Field(..., min_length=1, max_length=512)
-    vendor: str = Field(default="", max_length=256)
-    category: str = Field(default="General Business Expense", max_length=128)
+class RecordCreate(BaseModel):
+    purchase_date: str = Field(..., min_length=4, max_length=32)
+    description: str = Field(..., min_length=1, max_length=1000)
+    category: str = Field(default="Office purchase", max_length=128)
     amount: float = Field(default=0.0, ge=0.0)
-    currency: str = Field(default="USD", max_length=8)
-    card_used: str = Field(..., min_length=1, max_length=128)
-    product_image_or_url: str = Field(default="", max_length=2048)
-    product_link: str = Field(default="", max_length=2048)
-    bill_link: str = Field(default="", max_length=2048)
-    notes: str = Field(default="", max_length=2000)
+    card_used: str = Field(default="", max_length=128)
+    url: str = Field(default="", max_length=2048)
+    pdf_image: str = Field(default="", max_length=2048)
 
 
-class PurchaseUpdate(BaseModel):
-    date: Optional[str] = Field(default=None, min_length=4, max_length=32)
-    item_number: Optional[str] = Field(default=None, min_length=1, max_length=128)
-    bill_of_purchase: Optional[str] = Field(default=None, min_length=1, max_length=512)
-    vendor: Optional[str] = Field(default=None, max_length=256)
+class CategoryCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=128)
+
+
+class RecordUpdate(BaseModel):
+    purchase_date: Optional[str] = Field(default=None, min_length=4, max_length=32)
+    description: Optional[str] = Field(default=None, min_length=1, max_length=1000)
     category: Optional[str] = Field(default=None, max_length=128)
     amount: Optional[float] = Field(default=None, ge=0.0)
-    currency: Optional[str] = Field(default=None, max_length=8)
-    card_used: Optional[str] = Field(default=None, min_length=1, max_length=128)
-    product_image_or_url: Optional[str] = Field(default=None, max_length=2048)
-    product_link: Optional[str] = Field(default=None, max_length=2048)
-    bill_link: Optional[str] = Field(default=None, max_length=2048)
-    notes: Optional[str] = Field(default=None, max_length=2000)
+    card_used: Optional[str] = Field(default=None, max_length=128)
+    url: Optional[str] = Field(default=None, max_length=2048)
+    pdf_image: Optional[str] = Field(default=None, max_length=2048)
 
 
 class ReportGenerateRequest(BaseModel):
     start_date: str = Field(..., min_length=8, max_length=32)
     end_date: str = Field(..., min_length=8, max_length=32)
+    category: Optional[str] = Field(default=None, max_length=128)
+    card_used: Optional[str] = Field(default=None, max_length=128)
     report_title: str = Field(default="", max_length=200)
     extra_notes: str = Field(default="", max_length=4000)
 
@@ -95,7 +82,21 @@ class ReportGenerateRequest(BaseModel):
 @app.get("/api/health")
 def health() -> dict[str, str]:
     db.init_db()
-    return {"status": "ok", "db": str(db.DB_PATH)}
+    return {"status": "ok", "db": str(db.DB_PATH), "table": "tax_report"}
+
+
+@app.get("/api/categories")
+def get_categories() -> dict:
+    db.init_db()
+    items = db.list_categories()
+    return {"categories": items, "names": [c["name"] for c in items]}
+
+
+@app.post("/api/categories", status_code=201)
+def add_category(payload: CategoryCreate) -> dict:
+    db.init_db()
+    item = db.create_category(payload.name)
+    return {"category": item}
 
 
 @app.get("/api/stats")
@@ -107,46 +108,71 @@ def stats(
     return db.get_summary_stats(start_date=start_date, end_date=end_date)
 
 
-@app.get("/api/purchases")
-def list_purchases(
+@app.get("/api/records")
+def list_records(
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=25, ge=1, le=500),
+    sort_by: str = Query(default="item_id"),
+    sort_dir: str = Query(default="desc"),
     start_date: Optional[str] = Query(default=None),
     end_date: Optional[str] = Query(default=None),
     search: Optional[str] = Query(default=None),
+    category: Optional[str] = Query(default=None),
     card_used: Optional[str] = Query(default=None),
 ) -> dict:
     db.init_db()
-    rows = db.list_purchases(
+    return db.query_records(
+        page=page,
+        page_size=page_size,
+        sort_by=sort_by,
+        sort_dir=sort_dir,
         start_date=start_date,
         end_date=end_date,
         search=search,
+        category=category,
         card_used=card_used,
     )
-    return {"items": rows, "count": len(rows)}
 
 
-@app.post("/api/purchases", status_code=201)
-def create_purchase(payload: PurchaseCreate) -> dict:
+@app.post("/api/records", status_code=201)
+def create_record(payload: RecordCreate) -> dict:
     db.init_db()
-    row = db.create_purchase(payload.model_dump())
+    row = db.create_record(payload.model_dump())
     return {"item": row}
 
 
-@app.put("/api/purchases/{purchase_id}")
-def update_purchase(purchase_id: int, payload: PurchaseUpdate) -> dict:
+@app.put("/api/records/{item_id}")
+def update_record(item_id: int, payload: RecordUpdate) -> dict:
     db.init_db()
-    row = db.update_purchase(purchase_id, payload.model_dump(exclude_unset=True))
+    row = db.update_record(item_id, payload.model_dump(exclude_unset=True))
     if not row:
-        raise HTTPException(status_code=404, detail="Purchase record not found")
+        raise HTTPException(status_code=404, detail="Record not found")
     return {"item": row}
 
 
-@app.delete("/api/purchases/{purchase_id}")
-def delete_purchase(purchase_id: int) -> dict:
+@app.delete("/api/records/{item_id}")
+def delete_record(item_id: int) -> dict:
     db.init_db()
-    deleted = db.delete_purchase(purchase_id)
+    deleted = db.delete_record(item_id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="Purchase record not found")
-    return {"deleted": True, "id": purchase_id}
+        raise HTTPException(status_code=404, detail="Record not found")
+    return {"deleted": True, "item_id": item_id}
+
+
+@app.get("/api/pivot")
+def pivot_analysis(
+    start_date: Optional[str] = Query(default=None),
+    end_date: Optional[str] = Query(default=None),
+    category: Optional[str] = Query(default=None),
+    card_used: Optional[str] = Query(default=None),
+) -> dict:
+    db.init_db()
+    return db.get_pivot_analysis(
+        start_date=start_date,
+        end_date=end_date,
+        category=category,
+        card_used=card_used,
+    )
 
 
 @app.post("/api/upload")
@@ -167,8 +193,8 @@ async def upload_file(file: UploadFile = File(...)) -> dict[str, str]:
     dest = db.UPLOADS_DIR / saved_name
 
     content = await file.read()
-    if len(content) > 15 * 1024 * 1024:
-        raise HTTPException(status_code=400, detail="File exceeds 15 MB limit")
+    if len(content) > 20 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="File exceeds 20 MB limit")
 
     dest.write_bytes(content)
     return {
@@ -192,12 +218,20 @@ def export_csv(
     start_date: Optional[str] = Query(default=None),
     end_date: Optional[str] = Query(default=None),
     search: Optional[str] = Query(default=None),
+    category: Optional[str] = Query(default=None),
+    card_used: Optional[str] = Query(default=None),
 ):
     db.init_db()
-    rows = db.list_purchases(start_date=start_date, end_date=end_date, search=search)
+    rows = db.list_all_records(
+        start_date=start_date,
+        end_date=end_date,
+        search=search,
+        category=category,
+        card_used=card_used,
+    )
     csv_bytes, _ = exporters.export_csv_bytes(rows, save_copy=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
-    filename = f"FintechDataLLC_Tax_Ledger_{stamp}.csv"
+    filename = f"FintechDataLLC_Tax_Report_{stamp}.csv"
     return Response(
         content=csv_bytes,
         media_type="text/csv; charset=utf-8",
@@ -210,12 +244,56 @@ def export_xlsx(
     start_date: Optional[str] = Query(default=None),
     end_date: Optional[str] = Query(default=None),
     search: Optional[str] = Query(default=None),
+    category: Optional[str] = Query(default=None),
+    card_used: Optional[str] = Query(default=None),
 ):
     db.init_db()
-    rows = db.list_purchases(start_date=start_date, end_date=end_date, search=search)
-    xlsx_bytes, _ = exporters.export_xlsx_bytes(rows, save_copy=True)
+    rows = db.list_all_records(
+        start_date=start_date,
+        end_date=end_date,
+        search=search,
+        category=category,
+        card_used=card_used,
+    )
+    pivot = db.get_pivot_analysis(
+        start_date=start_date,
+        end_date=end_date,
+        category=category,
+        card_used=card_used,
+    )
+    xlsx_bytes, _ = exporters.export_xlsx_bytes(rows, pivot=pivot, save_copy=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
-    filename = f"FintechDataLLC_Tax_Ledger_{stamp}.xlsx"
+    filename = f"FintechDataLLC_Tax_Report_{stamp}.xlsx"
+    return Response(
+        content=xlsx_bytes,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@app.get("/api/export/pivot-xlsx")
+def export_pivot_xlsx(
+    start_date: Optional[str] = Query(default=None),
+    end_date: Optional[str] = Query(default=None),
+    category: Optional[str] = Query(default=None),
+    card_used: Optional[str] = Query(default=None),
+):
+    db.init_db()
+    rows = db.list_all_records(
+        start_date=start_date,
+        end_date=end_date,
+        category=category,
+        card_used=card_used,
+    )
+    pivot = db.get_pivot_analysis(
+        start_date=start_date,
+        end_date=end_date,
+        category=category,
+        card_used=card_used,
+    )
+    xlsx_bytes, _ = exporters.export_pivot_xlsx_bytes(pivot, rows, save_copy=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
+    filename = f"FintechDataLLC_Pivot_Analysis_{stamp}.xlsx"
     return Response(
         content=xlsx_bytes,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -232,15 +310,20 @@ def generate_report(req: ReportGenerateRequest) -> dict:
             detail="Start date must be on or before end date.",
         )
 
-    rows = db.list_purchases_asc(req.start_date, req.end_date)
-    result = exporters.generate_markdown_report(
+    rows = db.list_all_records(
+        start_date=req.start_date,
+        end_date=req.end_date,
+        category=req.category or None,
+        card_used=req.card_used or None,
+        ascending=True,
+    )
+    return exporters.generate_markdown_report(
         rows=rows,
         start_date=req.start_date,
         end_date=req.end_date,
         report_title=req.report_title,
         extra_notes=req.extra_notes,
     )
-    return result
 
 
 @app.get("/api/reports")
@@ -278,8 +361,4 @@ def get_report(filename: str, download: bool = Query(default=False)):
             media_type="text/markdown; charset=utf-8",
             headers={"Content-Disposition": f'attachment; filename="{safe_name}"'},
         )
-    return {
-        "filename": safe_name,
-        "file_path": str(target),
-        "markdown": content,
-    }
+    return {"filename": safe_name, "file_path": str(target), "markdown": content}

@@ -1,67 +1,64 @@
-# DESIGN.md — FintechDataLLC Local Tax & Expense Folio
+# DESIGN.md — FintechDataLLC Tax & Pivot Command Center
 
 ## Phase 0: Brief
-- **Subject:** FintechDataLLC — local corporate purchase ledger, receipt/product link archive, SQLite database, CSV/Excel exporter, and automated Markdown (`.md`) tax report compiler.
-- **Audience:** FintechDataLLC operator (daily/quarterly entry) and CPA / tax preparer (consuming `.md`, `.csv`, and `.xlsx` reports).
-- **Job:** Make entering tax purchase records calm, spacious, and uncrowded with larger legible typography, while guaranteeing every bill and product link is preserved in SQLite, CSV/Excel exports, and generated `.md` tax reports in `/home/swarajmk/Documents/tax/`.
+- **Subject:** FintechDataLLC — high-capacity local corporate tax workstation built for **10,000+ SQLite rows**, featuring a resizable side-drawer CRUD ledger, dated Tax Report exporter (Excel `.xlsx`, `.md`, `.csv`), and Compressed Pivot Analysis summary.
+- **Audience:** FintechDataLLC operator & CPA/tax preparer.
+- **Job:** Fast, uncluttered browsing and editing across thousands of rows via an adjustable slide-over drawer, paired with one-click Excel/Markdown tax reporting and pivot summaries.
 - **Stack:**
-  - **Frontend:** Next.js (App Router, TypeScript) + GSAP + Lenis smooth scroll + plain CSS design tokens (`--ground`, `--ink`, etc.). Chosen per user requirement and `web-design-skill` default for dynamic app workflows.
-  - **Backend:** Python (FastAPI / Uvicorn) + built-in `sqlite3`, `csv`, and `openpyxl` (for native `.xlsx` Excel workbooks with clickable `=HYPERLINK` / cell hyperlinks alongside `.csv` and `.md`).
+  - **Frontend:** Next.js 15 (App Router, TypeScript), `lucide-react` icons, GSAP + Lenis single-clock motion, CSS custom property tokens.
+  - **Backend:** Python 3.14 FastAPI + SQLite (`tax_report` table with indexes) + OpenPyXL multi-sheet Excel generator + Markdown report compiler.
 
 ## Phase 1: Concept Card
 ```text
-Idea:        A calm archival financial folio where entering tax purchases feels like composing on cotton rag paper, and compiling a date range stamps a verified Markdown dossier directly into your tax folder.
-Metaphor:    Physical archival accounting folio + notary audit stamp + Swiss tabular numerals.
-Signature:   The Audit Stamp & Live Proof Folio — live preview of product image/URL and bill links as you type, followed by a tactile press-and-settle commit into the SQLite ledger and live .md report compiler.
-Emotion:     Unhurried clarity, spacious calm, and executive financial precision.
-Motion verb: Settle like heavy rag paper; press like an audit stamp.
-Screenshot:  The Filing Studio asymmetric view: generous 18-20px open inputs on warm cotton vellum (#F5F2EB) paired with the live vermilion-stamped Audit Proof Card on the right.
+Idea:        An obsidian-and-electric-violet financial cockpit where 10,000+ SQLite tax rows stay effortless via an adjustable side drawer, watched over by a miniature WALL-E compactor that crushes deleted rows into neat cubes.
+Metaphor:    Precision dark-glass fintech clearing desk + mechanical archival compactor.
+Signature:   (1) Draggable adjustable side drawer (Compact / Standard / Maximize) over a 10k-row paginated table; (2) Textured miniature WALL-E docked at bottom-left that tracks the cursor, waves & says "Wall-E!" on click, drives directly to deleted rows to crush and bring the compacted cube back to bottom-left, and reveals a hover confirm prompt ("Do you really want to delete it?") where restoring puts the row back and confirming triggers EVE to swoop in, take the cube, and fly away.
+Emotion:     Luminous, crisp, responsive, playful only on deletion, zero spreadsheet drudgery.
+Motion verb: Glide like dark glass; compact like a mechanical press.
+Screenshot:  The Ledger workspace in obsidian & electric violet with the adjustable 50% side drawer open on the right and miniature WALL-E watching the pointer from the bottom-right dock.
 ```
 
-### Genericness Test
-- *Would a generic model land here?* Generic tax apps default to cramped 13px dark/SaaS tables, purple-blue gradients, or tiny 3-column card grids.
-- *What we changed:* Warm archival cotton paper (`#F5F2EB`), deep carbon ink (`#141413`), vermilion audit-stamp accent (`#B83B24`), oversized `18px–20px` roomy form fields with generous vertical/horizontal breathing space, and a live visual proof & link verification card.
-
-## Phase 2: Art Direction System
+## Phase 2: Art Direction System (Purple & Black UI)
 
 ### Palette
-- `--ground`: `#F5F2EB` (Warm archival paper)
-- `--surface`: `#EDE9DF` (Recessed folio card / input well)
-- `--surface-elevated`: `#FAF8F4` (Crisp input focus & elevated sheet)
-- `--ink`: `#141413` (Archival carbon ink)
-- `--muted`: `#59564E` (Graphite pencil secondary metadata; WCAG AA > 6.5:1 on ground)
-- `--line`: `#CFC8BA` (Hairline ledger ruling)
-- `--accent`: `#B83B24` (Audit-stamp vermilion; white `#FAF8F4` on `#B83B24` passes AA >= 5.3:1)
-- `--curtain`: `#141413` (Page transition / reveal wipe)
+- `--ground`: `#09080D` (Deep obsidian black canvas)
+- `--surface`: `#12101B` (Primary elevated card/table panel)
+- `--surface-elevated`: `#1B1729` (Hover rows, drawer sheet, active pills)
+- `--surface-input`: `#141120` (Crisp input wells)
+- `--ink`: `#F6F4FF` (Primary bright alabaster-lavender text; >15:1 contrast on ground)
+- `--muted`: `#A49DC2` (Luminous muted lavender-gray; WCAG AA >6.2:1 on surface)
+- `--line`: `#2D2644` (Structural violet-slate border)
+- `--line-bright`: `#4A3D73` (Hover / focus hairline highlight)
+- `--accent`: `#9B5CFF` (Vibrant electric purple primary action)
+- `--accent-bright`: `#B685FF` (Radiant hover & luminous icon accent)
+- `--accent-glow`: `rgba(155, 92, 255, 0.28)` (Tactile hover/focus halo)
+- `--magenta`: `#E056FD` (Secondary energetic highlight for badges & active accents)
+- `--success`: `#2ED573` (Emerald active/saved indicator)
+- `--warning`: `#F5A623` (WALL-E amber-gold chassis & warning accent)
+- `--danger`: `#FF4D6D` (Crimson delete action)
 
 ### Typography
-- **Display / Editorial Titles:** `Instrument Serif` (Google Font via `next/font/google`) — tight negative tracking (`-0.025em`), leading `0.98`, fluid `clamp(2.5rem, 4.8vw, 4.5rem)`.
-- **Body, Labels & Spacious Inputs:** `IBM Plex Sans` (Google Font via `next/font/google`) — `18px` (`1.125rem`) body base, `1.55` leading, native `tabular-nums` for ledger figures; inputs at `18px–19px` (`1.125rem–1.1875rem`) with `16px 20px` padding.
-- **Technical & Ledger Codes:** `IBM Plex Mono` (or `IBM Plex Sans` tabular mono for item numbers, card suffixes, SQLite columns, and file paths) — `14px` to `15px`.
+- **Display & Headings:** `Plus Jakarta Sans` (or `IBM Plex Sans` + `Instrument Serif` accent) — crisp modern fintech clarity with tight negative tracking `-0.025em`.
+- **Body & Table Cells:** `IBM Plex Sans` at `16px–17px` readable scale (`1.5` leading) with `tabular-nums` on every currency, ID, and date column.
+- **Codes / IDs / Amounts:** `IBM Plex Mono` for `#item_id`, dates, URLs, and SQL references.
 
-### Grid & Rhythm
-- 12-column editorial grid, `max-width: 1440px`, outer margin `clamp(20px, 4vw, 64px)`, gutter `clamp(20px, 2.5vw, 36px)`.
-- **Shape:** Sharp architectural `2px` radius on sheets/inputs; `999px` pill only on the circular audit stamp seal and status dots.
-- **Motion Language:** Single GSAP ticker clock + Lenis smooth scroll (`duration: 1.15`, `ease: expo.out`). Primary buttons use an ink/vermilion curtain fill wipe; nav links draw a hairline rule; rows settle upward `16px -> 0` with `0.04s` stagger; idle state gently rotates the circular FintechDataLLC archival registration ring (`0.08 deg/frame` via `gsap.ticker`, paused offscreen, disabled under `prefers-reduced-motion`).
+### Three-Page Navigation Architecture
+1. `/` — **Purchase Ledger & Side Drawer**: Paginated 10k-row SQLite table (`ID`, `Date`, `Description`, `Category`, `Amount`, `Card Used`, `Links / Proof`, `Actions`) + search/filter/sort + adjustable right-hand side drawer (`Compact 36%`, `Standard 50%`, `Maximize 92%`, plus smooth drag handle) for adding/editing entries + miniature **WALL-E** interactive compactor.
+2. `/reports` — **Tax Report**: Date-range & category/card scoped corporate tax report with one-click **Extract Excel (`.xlsx`)**, **Compile Markdown (`.md`)** into `/home/swarajmk/Documents/tax/`, and **Export CSV**.
+3. `/pivot` — **Pivot Analysis (Compressed Tax Report)**: Compressed executive summary featuring Category × Card Used cross-tab matrix, Category share bars, Monthly spend timeline, KPI highlights, and one-click **Extract Pivot Excel (`.xlsx`)** workbook.
 
-### Section Composition Plan
-```text
-[ HEADER ]  FintechDataLLC · Tax Folio 2026      [Filing Studio] [SQLite Ledger] [Tax Reports]   (Status: SQLite Ready)
-──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-[ HERO ]    Quiet masthead (8 cols): "Corporate Tax Folio" + subtitle
-            Live Ledger Telemetry (4 cols): Total Recorded · Entries in DB · Active Folder Path
-──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-[ STUDIO ]  Left (7 cols): Spacious Purchase Entry Form (2-column roomy grid, 28px gaps, 18px inputs)
-              [Date]                   [Item Number]
-              [Bill of Purchase / Description]
-              [Amount ($)]             [Card Used]             [Category]
-              [Product Image Upload OR Product URL]
-              [Bill / Receipt Upload OR Bill Link URL]
-              [Vendor]                 [Notes (optional)]
-              [ Commit Entry to SQLite ] (curtain-wipe CTA)
-            Right (5 cols): Sticky Live Audit Proof Card (renders uploaded image / URL preview, clickable bill & product link pills, live SQLite row preview)
-──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-[ LEDGER ]  Recent Tabular Entries preview + link to full `/ledger` SQLite workstation (CSV + Excel .xlsx export)
-──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-[ REPORT ]  Quick Date-Range Markdown Compiler + link to `/reports` archive
+### Database Schema (`tax_report`)
+```sql
+CREATE TABLE IF NOT EXISTS tax_report (
+    item_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    purchase_date TEXT NOT NULL DEFAULT (date('now')),
+    description TEXT NOT NULL,
+    category TEXT NOT NULL DEFAULT 'General Business Expense',
+    amount REAL NOT NULL DEFAULT 0.0,
+    card_used TEXT NOT NULL DEFAULT '',
+    url TEXT NOT NULL DEFAULT '',
+    pdf_image TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
 ```

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { ReportCompiler } from "@/components/ReportCompiler";
+import { TaxReportPage } from "@/components/TaxReportPage";
 
 export const metadata: Metadata = {
-  title: "Tax Reports (.md)",
+  title: "Tax Report",
   description:
-    "Compile dated Markdown tax filing reports for FintechDataLLC with card summaries and bill/product links.",
+    "Extract FintechDataLLC corporate tax reports as formatted Excel (.xlsx), CSV, and Markdown (.md) files.",
 };
 
 export default function ReportsPage() {
-  return <ReportCompiler />;
+  return <TaxReportPage />;
 }
