@@ -467,7 +467,7 @@ class MainWindow(QMainWindow):
 
             stats = self.api.stats()
             categories = self.api.get_categories()
-            cards = stats.get("card_options", [])
+            cards = list(dict.fromkeys([*self.api.get_cards(), *stats.get("card_options", [])]))
 
             self._populate_filter_dropdowns(categories, cards)
             self.side_drawer.set_dropdown_options(categories, cards)

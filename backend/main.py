@@ -60,6 +60,10 @@ class CategoryCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=128)
 
 
+class CardCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=128)
+
+
 class RecordUpdate(BaseModel):
     purchase_date: Optional[str] = Field(default=None, min_length=4, max_length=32)
     description: Optional[str] = Field(default=None, min_length=1, max_length=1000)
@@ -97,6 +101,20 @@ def add_category(payload: CategoryCreate) -> dict:
     db.init_db()
     item = db.create_category(payload.name)
     return {"category": item}
+
+
+@app.get("/api/cards")
+def get_cards() -> dict:
+    db.init_db()
+    items = db.list_cards()
+    return {"cards": items, "names": [c["name"] for c in items]}
+
+
+@app.post("/api/cards", status_code=201)
+def add_card(payload: CardCreate) -> dict:
+    db.init_db()
+    item = db.create_card(payload.name)
+    return {"card": item}
 
 
 @app.get("/api/stats")

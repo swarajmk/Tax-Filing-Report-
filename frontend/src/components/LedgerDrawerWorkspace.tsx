@@ -66,12 +66,13 @@ const FALLBACK_CATEGORIES = [
 ];
 
 const FALLBACK_CARDS = [
-  "Amex Business Gold ••4012",
-  "Chase Ink Business ••8810",
-  "Mercury Corporate ••1104",
-  "Capital One Spark ••5529",
-  "Brex Corporate ••2208",
-  "Wire / ACH Bank Transfer",
+  "Discover",
+  "DCU",
+  "BOA",
+  "Affinity",
+  "Chase",
+  "Business Debit",
+  "Business Credit",
 ];
 
 function todayIso(): string {
