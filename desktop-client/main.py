@@ -14,7 +14,7 @@ from PyQt6.QtWidgets import QApplication
 
 from api_client import MidTierClient
 from main_window import MainWindow
-from theme import PURPLE_BLACK_QSS
+from theme import BLUE_ORANGE_QSS
 
 
 def main() -> None:
@@ -28,7 +28,7 @@ def main() -> None:
 
     app = QApplication(sys.argv)
     app.setApplicationName("FintechDataLLC Tax Client")
-    app.setStyleSheet(PURPLE_BLACK_QSS)
+    app.setStyleSheet(BLUE_ORANGE_QSS)
 
     client = MidTierClient(base_url=args.api_url)
     window = MainWindow(api_client=client)

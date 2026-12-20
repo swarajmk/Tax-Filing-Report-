@@ -1,146 +1,146 @@
-"""Purple & Black executive Qt stylesheet for the FintechDataLLC Windows Thick Client."""
+"""Blue & minimal-Orange executive Qt stylesheet for the FintechDataLLC Windows Thick Client."""
 
-PURPLE_BLACK_QSS = """
+BLUE_ORANGE_QSS = """
 QMainWindow, QWidget {
-    background-color: #09080D;
-    color: #F6F4FF;
+    background-color: #0A101D;
+    color: #F1F5F9;
     font-family: "Segoe UI", "IBM Plex Sans", Arial, sans-serif;
     font-size: 10.5pt;
 }
 
 QFrame#HeaderBar {
-    background-color: #12101B;
-    border-bottom: 1px solid #2D2644;
+    background-color: #0F1A2E;
+    border-bottom: 2px solid #EA580C;
 }
 
 QLabel#BrandTitle {
     font-size: 14pt;
     font-weight: 700;
-    color: #F6F4FF;
+    color: #F8FAFC;
 }
 
 QLabel#BrandSubtitle {
     font-size: 9pt;
-    color: #B887FF;
+    color: #FB923C;
     font-weight: 600;
 }
 
 QLabel#SectionHeading {
     font-size: 12.5pt;
     font-weight: 700;
-    color: #F6F4FF;
+    color: #FDBA74;
 }
 
 QLabel#MutedLabel {
-    color: #ABA4CA;
+    color: #94A3B8;
     font-size: 9.5pt;
 }
 
 QLabel#StatusOk {
-    color: #2ED573;
+    color: #34D399;
     font-weight: 600;
     padding: 4px 10px;
-    border: 1px solid #1E563B;
+    border: 1px solid #065F46;
     border-radius: 12px;
-    background-color: #0E231B;
+    background-color: #09251E;
 }
 
 QLabel#StatusErr {
-    color: #FF859B;
+    color: #FDA4AF;
     font-weight: 600;
     padding: 4px 10px;
-    border: 1px solid #6B2130;
+    border: 1px solid #881337;
     border-radius: 12px;
-    background-color: #2A1018;
+    background-color: #2A0F18;
 }
 
 QFrame#KpiCard {
-    background-color: #12101B;
-    border: 1px solid #2D2644;
+    background-color: #101B30;
+    border: 1px solid #1E3458;
     border-radius: 10px;
 }
 
 QFrame#KpiCard:hover {
-    border: 1px solid #6C4EC9;
+    border: 1px solid #3B82F6;
 }
 
 QLabel#KpiTitle {
-    color: #ABA4CA;
+    color: #93C5FD;
     font-size: 9pt;
 }
 
 QLabel#KpiValue {
-    color: #F6F4FF;
+    color: #F8FAFC;
     font-size: 15pt;
     font-weight: 700;
 }
 
 QFrame#PanelCard, QWidget#SideDrawer {
-    background-color: #12101B;
-    border: 1px solid #2D2644;
+    background-color: #101B30;
+    border: 1px solid #1E3458;
     border-radius: 10px;
 }
 
 QWidget#SideDrawer {
-    border-left: 2px solid #534385;
+    border-left: 2px solid #2563EB;
 }
 
 QPushButton {
-    background-color: #1B1729;
-    color: #F6F4FF;
-    border: 1px solid #352D52;
+    background-color: #162542;
+    color: #F1F5F9;
+    border: 1px solid #284575;
     border-radius: 7px;
     padding: 8px 15px;
     font-weight: 600;
 }
 
 QPushButton:hover {
-    background-color: #26203B;
-    border-color: #B887FF;
+    background-color: #1E355E;
+    border-color: #60A5FA;
 }
 
 QPushButton:pressed {
-    background-color: #312752;
+    background-color: #1D4ED8;
 }
 
 QPushButton:disabled {
-    color: #5D5675;
-    background-color: #13101D;
-    border-color: #211C33;
+    color: #475569;
+    background-color: #0E1729;
+    border-color: #1B2B47;
 }
 
 QPushButton#PrimaryBtn {
-    background-color: #8B46FF;
+    background-color: #2563EB;
     color: #FFFFFF;
-    border: 1px solid #B887FF;
+    border: 1px solid #60A5FA;
 }
 
 QPushButton#PrimaryBtn:hover {
-    background-color: #A163FF;
-    border-color: #E056FD;
+    background-color: #3B82F6;
+    border-color: #93C5FD;
 }
 
 QPushButton#PivotBtn {
-    background-color: #361B66;
-    color: #F6F4FF;
-    border: 1px solid #9B5CFF;
+    background-color: #1E3A8A;
+    color: #F8FAFC;
+    border: 1px solid #3B82F6;
 }
 
 QPushButton#PivotBtn:hover {
-    background-color: #522999;
-    border-color: #E056FD;
+    background-color: #2563EB;
+    border-color: #93C5FD;
 }
 
 QPushButton#DangerBtn {
     background-color: #33131E;
-    color: #FF859B;
-    border: 1px solid #7A2337;
+    color: #FDA4AF;
+    border: 1px solid #881337;
 }
 
 QPushButton#DangerBtn:hover {
-    background-color: #D93855;
+    background-color: #E11D48;
     color: #FFFFFF;
-    border-color: #FF4D6D;
+    border-color: #FB7185;
 }
 
 QPushButton#SmallBtn {
@@ -149,28 +149,28 @@ QPushButton#SmallBtn {
 }
 
 QLineEdit, QComboBox, QDateEdit, QDoubleSpinBox, QSpinBox, QPlainTextEdit {
-    background-color: #161324;
-    color: #F6F4FF;
-    border: 1px solid #31294A;
+    background-color: #0D1729;
+    color: #F8FAFC;
+    border: 1px solid #233C66;
     border-radius: 7px;
     padding: 7px 10px;
-    selection-background-color: #9B5CFF;
+    selection-background-color: #2563EB;
 }
 
 QLineEdit:hover, QComboBox:hover, QDateEdit:hover, QDoubleSpinBox:hover, QSpinBox:hover, QPlainTextEdit:hover {
-    border-color: #5F4C94;
+    border-color: #3B82F6;
 }
 
 QLineEdit:focus, QComboBox:focus, QDateEdit:focus, QDoubleSpinBox:focus, QSpinBox:focus, QPlainTextEdit:focus {
-    border-color: #B887FF;
-    background-color: #1C182E;
+    border-color: #60A5FA;
+    background-color: #13223D;
 }
 
 QComboBox QAbstractItemView {
-    background-color: #181428;
-    color: #F6F4FF;
-    border: 1px solid #534385;
-    selection-background-color: #8B46FF;
+    background-color: #101B30;
+    color: #F8FAFC;
+    border: 1px solid #3B82F6;
+    selection-background-color: #2563EB;
     selection-color: #FFFFFF;
 }
 
@@ -180,9 +180,9 @@ QTabWidget::pane {
 }
 
 QTabBar::tab {
-    background-color: #141120;
-    color: #ABA4CA;
-    border: 1px solid #2D2644;
+    background-color: #0E182B;
+    color: #94A3B8;
+    border: 1px solid #1E3458;
     border-radius: 7px;
     padding: 9px 18px;
     margin-right: 8px;
@@ -190,23 +190,24 @@ QTabBar::tab {
 }
 
 QTabBar::tab:selected {
-    background-color: #2B1D4E;
+    background-color: #162C52;
     color: #FFFFFF;
-    border-color: #B887FF;
+    border: 1px solid #3B82F6;
+    border-top: 2px solid #F97316;
 }
 
 QTabBar::tab:hover:!selected {
-    color: #F6F4FF;
-    border-color: #534385;
+    color: #F8FAFC;
+    border-color: #3B82F6;
 }
 
 QTableWidget {
-    background-color: #12101B;
-    alternate-background-color: #161322;
-    gridline-color: #26203B;
-    border: 1px solid #2D2644;
+    background-color: #101B30;
+    alternate-background-color: #14223B;
+    gridline-color: #1E3458;
+    border: 1px solid #1E3458;
     border-radius: 8px;
-    selection-background-color: #32215C;
+    selection-background-color: #1E40AF;
     selection-color: #FFFFFF;
 }
 
@@ -215,61 +216,61 @@ QTableWidget::item {
 }
 
 QHeaderView::section {
-    background-color: #181428;
-    color: #C7BFE6;
+    background-color: #132340;
+    color: #FDBA74;
     border: none;
-    border-bottom: 1px solid #352D52;
-    border-right: 1px solid #241E38;
+    border-bottom: 2px solid #EA580C;
+    border-right: 1px solid #1E3458;
     padding: 10px 10px;
     font-weight: 700;
     font-size: 9.5pt;
 }
 
 QHeaderView::section:hover {
-    background-color: #241D3D;
-    color: #FFFFFF;
+    background-color: #1B3158;
+    color: #FED7AA;
 }
 
 QSplitter::handle {
-    background-color: #2D2644;
+    background-color: #1E3458;
     width: 6px;
     border-radius: 3px;
 }
 
 QSplitter::handle:hover {
-    background-color: #9B5CFF;
+    background-color: #3B82F6;
 }
 
 QScrollBar:vertical {
-    background: #0D0B14;
+    background: #0B1324;
     width: 10px;
     border-radius: 5px;
 }
 
 QScrollBar::handle:vertical {
-    background: #3D3163;
+    background: #284575;
     min-height: 28px;
     border-radius: 5px;
 }
 
 QScrollBar::handle:vertical:hover {
-    background: #9B5CFF;
+    background: #3B82F6;
 }
 
 QScrollBar:horizontal {
-    background: #0D0B14;
+    background: #0B1324;
     height: 10px;
     border-radius: 5px;
 }
 
 QScrollBar::handle:horizontal {
-    background: #3D3163;
+    background: #284575;
     min-width: 28px;
     border-radius: 5px;
 }
 
 QScrollBar::handle:horizontal:hover {
-    background: #9B5CFF;
+    background: #3B82F6;
 }
 
 QScrollBar::add-line, QScrollBar::sub-line {
@@ -279,6 +280,9 @@ QScrollBar::add-line, QScrollBar::sub-line {
 
 QCheckBox {
     spacing: 8px;
-    color: #D5CEF0;
+    color: #CBD5E1;
 }
 """
+
+# Backwards-compatible alias
+PURPLE_BLACK_QSS = BLUE_ORANGE_QSS

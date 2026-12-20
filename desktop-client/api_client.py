@@ -130,6 +130,10 @@ class MidTierClient:
         res = self._request_json("GET", "/api/v1/categories")
         return list(res.get("names", []))
 
+    def get_cards(self) -> list[str]:
+        res = self._request_json("GET", "/api/v1/cards")
+        return list(res.get("names", []))
+
     def query_records(
         self,
         *,

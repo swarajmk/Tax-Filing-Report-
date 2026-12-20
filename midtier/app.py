@@ -47,6 +47,10 @@ TAGS_METADATA = [
         "description": "Manage SQLite-backed Category dropdown options.",
     },
     {
+        "name": "Cards",
+        "description": "Manage SQLite-backed Card dropdown options.",
+    },
+    {
         "name": "Attachments",
         "description": "Upload and retrieve receipt PDFs and product images.",
     },
@@ -121,6 +125,10 @@ class CategoryCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=128)
 
 
+class CardCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=128)
+
+
 @app.get("/", include_in_schema=False)
 def root_to_swagger():
     return RedirectResponse(url="/docs")
@@ -153,6 +161,20 @@ def add_category(payload: CategoryCreate) -> dict:
     database.init_db()
     item = database.create_category(payload.name)
     return {"category": item}
+
+
+@app.get("/api/v1/cards", tags=["Cards"], summary="List all SQLite dropdown cards")
+def list_cards() -> dict:
+    database.init_db()
+    items = database.list_cards()
+    return {"cards": items, "names": [c["name"] for c in items]}
+
+
+@app.post("/api/v1/cards", status_code=201, tags=["Cards"], summary="Add a new card")
+def add_card(payload: CardCreate) -> dict:
+    database.init_db()
+    item = database.create_card(payload.name)
+    return {"card": item}
 
 
 @app.get(

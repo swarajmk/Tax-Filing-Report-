@@ -38,17 +38,23 @@ DEFAULT_CATEGORIES = [
 ]
 
 DEFAULT_CARDS = [
-    "Amex Business Gold ••4012",
-    "Chase Ink Business ••8810",
-    "Mercury Corporate ••1104",
-    "Capital One Spark ••5529",
-    "Brex Corporate ••2208",
-    "Wire / ACH Bank Transfer",
+    "Discover",
+    "DCU",
+    "BOA",
+    "Affinity",
+    "Chase",
+    "Business Debit",
+    "Business Credit",
 ]
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS categories (
     category_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS cards (
+    card_id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE
 );
 
@@ -58,7 +64,7 @@ CREATE TABLE IF NOT EXISTS tax_report (
     description TEXT NOT NULL,
     category TEXT NOT NULL DEFAULT 'Office purchase' REFERENCES categories(name),
     amount REAL NOT NULL DEFAULT 0.0,
-    card_used TEXT NOT NULL DEFAULT '',
+    card_used TEXT NOT NULL DEFAULT '' REFERENCES cards(name),
     url TEXT NOT NULL DEFAULT '',
     pdf_image TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL,
@@ -104,6 +110,10 @@ def init_db(db_path: Path | None = None) -> None:
         conn.executemany(
             "INSERT OR IGNORE INTO categories (name) VALUES (?)",
             [(cat,) for cat in DEFAULT_CATEGORIES],
+        )
+        conn.executemany(
+            "INSERT OR IGNORE INTO cards (name) VALUES (?)",
+            [(card,) for card in DEFAULT_CARDS],
         )
         conn.commit()
 
@@ -185,6 +195,25 @@ def create_category(name: str, db_path: Path | None = None) -> dict[str, Any]:
         conn.commit()
         row = conn.execute(
             "SELECT category_id, name FROM categories WHERE name = ?", (clean,)
+        ).fetchone()
+        return dict(row)
+
+
+def list_cards(db_path: Path | None = None) -> list[dict[str, Any]]:
+    with get_conn(db_path) as conn:
+        rows = conn.execute(
+            "SELECT card_id, name FROM cards ORDER BY card_id ASC"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+
+def create_card(name: str, db_path: Path | None = None) -> dict[str, Any]:
+    clean = name.strip()
+    with get_conn(db_path) as conn:
+        conn.execute("INSERT OR IGNORE INTO cards (name) VALUES (?)", (clean,))
+        conn.commit()
+        row = conn.execute(
+            "SELECT card_id, name FROM cards WHERE name = ?", (clean,)
         ).fetchone()
         return dict(row)
 
@@ -294,12 +323,13 @@ def get_record(item_id: int, db_path: Path | None = None) -> dict[str, Any] | No
 def create_record(payload: dict[str, Any], db_path: Path | None = None) -> dict[str, Any]:
     now = utc_now_iso()
     category_name = str(payload.get("category") or "Office purchase").strip() or "Office purchase"
+    card_name = str(payload.get("card_used") or "").strip()
     values = (
         str(payload.get("purchase_date") or datetime.now(timezone.utc).strftime("%Y-%m-%d")).strip(),
         str(payload["description"]).strip(),
         category_name,
         round(float(payload.get("amount") or 0.0), 2),
-        str(payload.get("card_used") or "").strip(),
+        card_name,
         str(payload.get("url") or "").strip(),
         str(payload.get("pdf_image") or "").strip(),
         now,
@@ -307,6 +337,8 @@ def create_record(payload: dict[str, Any], db_path: Path | None = None) -> dict[
     )
     with get_conn(db_path) as conn:
         conn.execute("INSERT OR IGNORE INTO categories (name) VALUES (?)", (category_name,))
+        if card_name:
+            conn.execute("INSERT OR IGNORE INTO cards (name) VALUES (?)", (card_name,))
         cur = conn.execute(
             """
             INSERT INTO tax_report (
@@ -335,6 +367,13 @@ def bulk_insert_records(
             for r in records
         }
         conn.executemany("INSERT OR IGNORE INTO categories (name) VALUES (?)", list(cats))
+        cards = {
+            (str(r.get("card_used") or "").strip(),)
+            for r in records
+            if str(r.get("card_used") or "").strip()
+        }
+        if cards:
+            conn.executemany("INSERT OR IGNORE INTO cards (name) VALUES (?)", list(cards))
         for r in records:
             cat = str(r.get("category") or "Office purchase").strip() or "Office purchase"
             cur = conn.execute(
@@ -369,9 +408,12 @@ def update_record(
         return None
     merged = {**existing, **{k: v for k, v in payload.items() if v is not None}}
     category_name = str(merged.get("category") or "Office purchase").strip() or "Office purchase"
+    card_name = str(merged.get("card_used") or "").strip()
     now = utc_now_iso()
     with get_conn(db_path) as conn:
         conn.execute("INSERT OR IGNORE INTO categories (name) VALUES (?)", (category_name,))
+        if card_name:
+            conn.execute("INSERT OR IGNORE INTO cards (name) VALUES (?)", (card_name,))
         conn.execute(
             """
             UPDATE tax_report SET
@@ -430,7 +472,13 @@ def get_summary_stats(
             """,
             params,
         ).fetchone()
-        cards = [
+        stored_cards = [
+            r[0]
+            for r in conn.execute(
+                "SELECT name FROM cards ORDER BY card_id ASC"
+            ).fetchall()
+        ]
+        used_cards = [
             r[0]
             for r in conn.execute(
                 "SELECT DISTINCT card_used FROM tax_report WHERE card_used != '' ORDER BY card_used ASC"
@@ -450,7 +498,7 @@ def get_summary_stats(
         ]
 
     all_categories = list(dict.fromkeys([*stored_categories, *used_categories]))
-    all_cards = list(dict.fromkeys([*DEFAULT_CARDS, *cards]))
+    all_cards = list(dict.fromkeys([*stored_cards, *used_cards]))
 
     return {
         "total_entries": int(agg["total_entries"] or 0),

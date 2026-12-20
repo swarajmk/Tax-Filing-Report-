@@ -14,13 +14,27 @@ INSERT OR IGNORE INTO categories (name) VALUES
     ('NJ Gov'),
     ('Office purchase');
 
+CREATE TABLE IF NOT EXISTS cards (
+    card_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE
+);
+
+INSERT OR IGNORE INTO cards (name) VALUES
+    ('Discover'),
+    ('DCU'),
+    ('BOA'),
+    ('Affinity'),
+    ('Chase'),
+    ('Business Debit'),
+    ('Business Credit');
+
 CREATE TABLE IF NOT EXISTS tax_report (
     item_id INTEGER PRIMARY KEY AUTOINCREMENT,
     purchase_date DATE NOT NULL DEFAULT CURRENT_DATE,
     description TEXT NOT NULL,
     category TEXT NOT NULL DEFAULT 'Office purchase' REFERENCES categories(name),
     amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
-    card_used TEXT NOT NULL DEFAULT '',
+    card_used TEXT NOT NULL DEFAULT '' REFERENCES cards(name),
     url TEXT NOT NULL DEFAULT '',
     pdf_image TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
